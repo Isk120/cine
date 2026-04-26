@@ -663,6 +663,259 @@
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* ORACLE */
+  .oracle-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .oracle-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .oracle-btn:hover {
+    color: var(--bg);
+    box-shadow: 0 0 16px rgba(201,168,76,0.25);
+  }
+
+  .oracle-btn:hover::before {
+    opacity: 1;
+  }
+
+  .oracle-btn span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .oracle-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(6px);
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .oracle-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .oracle-modal {
+    background: var(--bg2);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 520px;
+    padding: 2.5rem 2rem;
+    transform: translateY(24px) scale(0.98);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .oracle-modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--crimson), var(--gold), var(--crimson));
+  }
+
+  .oracle-overlay.open .oracle-modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .oracle-step {
+    animation: fadeIn 0.3s ease both;
+  }
+
+  .oracle-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .oracle-eyebrow::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .oracle-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 1.75rem;
+    line-height: 1.3;
+  }
+
+  .oracle-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .oracle-choice {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    border-radius: 2px;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .oracle-choice strong {
+    display: block;
+    color: var(--text);
+    font-size: 0.82rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .oracle-choice:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+    color: var(--text);
+  }
+
+  .oracle-result-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .oracle-ipa {
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 0.5rem;
+  }
+
+  .oracle-film-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 4vw, 1.9rem);
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+  }
+
+  .oracle-film-meta {
+    font-size: 0.82rem;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+  }
+
+  .oracle-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.25rem 0;
+  }
+
+  .oracle-justification {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text2);
+    font-style: italic;
+    margin-bottom: 1.75rem;
+  }
+
+  .oracle-score-bar {
+    margin-bottom: 1.75rem;
+  }
+
+  .oracle-score-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 0.5rem;
+  }
+
+  .oracle-score-track {
+    height: 2px;
+    background: var(--bg3);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .oracle-score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    border-radius: 1px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+  }
+
+  .oracle-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .oracle-actions {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .oracle-actions .mark-seen-btn {
+    margin-top: 0;
+  }
+
+  .oracle-retry {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .oracle-retry:hover {
+    border-color: var(--text2);
+    color: var(--text2);
+  }
 </style>
 </head>
 <body>
@@ -676,7 +929,7 @@
 <div class="progress-section">
   <div class="progress-header">
     <span class="progress-label">Films absorbés</span>
-    <span class="progress-count" id="progress-count">0 <span>/ 155</span></span>
+    <span class="progress-count" id="progress-count">0 <span>/ 153</span></span>
   </div>
   <div class="progress-track">
     <div class="progress-fill" id="progress-fill" style="width:0%"></div>
@@ -694,6 +947,7 @@
     <option value="all">Toutes catégories</option>
   </select>
   <input class="search-input" type="text" id="search-input" placeholder="Rechercher un film…">
+  <button class="oracle-btn" onclick="ouvrirOracle()"><span>⬡ Oracle</span></button>
 </div>
 
 <div class="grid-section">
@@ -732,6 +986,78 @@
         </div>
       </div>
       <button class="mark-seen-btn unseen" id="mark-seen-btn"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ORACLE -->
+<div class="oracle-overlay" id="oracle-overlay">
+  <div class="oracle-modal">
+    <button class="modal-close oracle-close" onclick="fermerOracle()">✕</button>
+
+    <!-- Étape 1 : Charge cognitive -->
+    <div class="oracle-step" id="oracle-etape-1">
+      <div class="oracle-eyebrow">Paramètre I · Charge Cognitive</div>
+      <h2 class="oracle-question">Quelle est ta bande passante mentale en ce moment ?</h2>
+      <div class="oracle-choices">
+        <button class="oracle-choice" onclick="setParam('cognitif', 3)">
+          <strong>Acérée</strong>
+          Prêt pour la complexité, l'abstrait, la lenteur contemplative
+        </button>
+        <button class="oracle-choice" onclick="setParam('cognitif', 2)">
+          <strong>Intermédiaire</strong>
+          Besoin d'une narration solide et prenante, mais pas hermétique
+        </button>
+        <button class="oracle-choice" onclick="setParam('cognitif', 1)">
+          <strong>Épuisée</strong>
+          Nécessite de l'impact visuel, de l'action ou de la pure beauté formelle
+        </button>
+      </div>
+    </div>
+
+    <!-- Étape 2 : Stratégie -->
+    <div class="oracle-step" id="oracle-etape-2" style="display:none">
+      <div class="oracle-eyebrow">Paramètre II · Stratégie d'Absorption</div>
+      <h2 class="oracle-question">Quel est l'objectif de la séance ?</h2>
+      <div class="oracle-choices">
+        <button class="oracle-choice" onclick="setParam('strategie', 'fondations')">
+          <strong>Consolider les fondations</strong>
+          Priorité à l'histoire du cinéma et aux œuvres fondatrices
+        </button>
+        <button class="oracle-choice" onclick="setParam('strategie', 'defi')">
+          <strong>Friction maximale</strong>
+          Sortir de ma zone de confort, explorer ce qui me résiste
+        </button>
+        <button class="oracle-choice" onclick="setParam('strategie', 'equilibre')">
+          <strong>Équilibre calibré</strong>
+          Diversité géographique et stylistique, éviter les redites
+        </button>
+      </div>
+    </div>
+
+    <!-- Résultat -->
+    <div class="oracle-step" id="oracle-resultat" style="display:none">
+      <div class="oracle-eyebrow">Indice de Pertinence Absolue · Calculé</div>
+      <div class="oracle-result-header">
+        <p class="oracle-ipa" id="oracle-ipa-label"></p>
+        <h2 class="oracle-film-title" id="oracle-film-nom"></h2>
+        <p class="oracle-film-meta" id="oracle-film-dir"></p>
+      </div>
+      <div class="oracle-score-bar">
+        <div class="oracle-score-label">
+          <span>Pertinence</span>
+          <span id="oracle-score-val"></span>
+        </div>
+        <div class="oracle-score-track">
+          <div class="oracle-score-fill" id="oracle-score-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="oracle-divider"></div>
+      <p class="oracle-justification" id="oracle-film-justification"></p>
+      <div class="oracle-actions">
+        <button class="mark-seen-btn unseen" id="oracle-ouvrir-btn">Étudier cette œuvre</button>
+        <button class="oracle-retry" onclick="ouvrirOracle()">↺ Recalculer</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1193,9 +1519,178 @@ function setupEvents() {
   document.getElementById('mark-seen-btn').addEventListener('click', toggleSeen);
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+      closeModal();
+      fermerOracle();
+    }
   });
 }
+
+// ─── ORACLE ───────────────────────────────────────────────────────────────────
+
+let oracleParams = { cognitif: 0, strategie: "" };
+
+// Mémoire anti-boucle : les 3 dernières catégories et réalisateurs recommandés
+const oracleMemoire = { categories: [], realisateurs: [] };
+
+// Charge cognitive par catégorie (1 = Faible, 2 = Moyenne, 3 = Élevée)
+// Exceptions par film overridées dans la map ci-dessous
+const mapCognitiveCategorie = {
+  "Révolution, Auteur et Expérimentation": 3,
+  "L'Âme Humaine et Drames":              3,
+  "Thrillers Psychologiques":             3,
+  "Films Cultes":                         3,
+  "Les Fondations":                       2,
+  "Cinéma Mondial":                       2,
+  "Thrillers & Polars":                   2,
+  "Crime, Mafia et Nouvel Hollywood":     2,
+  "Nouvel Hollywood":                     2,
+  "Moderne, Culte et Inclassable":        2,
+  "Science-Fiction":                      2,
+  "Science-Fiction & Fantastique":        2,
+  "Guerre, Action et Survie":             1,
+  "Animation":                            1,
+  "Drames":                               2,
+};
+
+// Overrides par film (id → niveau cognitif)
+const overrideCognitif = {
+  // Animation exigeante
+  132: 2, // Akira
+  137: 3, // Ghost in the Shell
+  138: 2, // Princesse Mononoké
+  133: 2, // Le Tombeau des Lucioles
+  // SF contemplative
+  2:   3, // 2001
+  9:   2, // Blade Runner
+};
+
+function getCognitifFilm(f) {
+  return overrideCognitif[f.id] ?? mapCognitiveCategorie[f.categorie] ?? 2;
+}
+
+function ouvrirOracle() {
+  oracleParams = { cognitif: 0, strategie: "" };
+  document.getElementById('oracle-overlay').classList.add('open');
+  showStep(1);
+}
+
+function fermerOracle() {
+  document.getElementById('oracle-overlay').classList.remove('open');
+}
+
+function showStep(n) {
+  ['oracle-etape-1', 'oracle-etape-2', 'oracle-resultat'].forEach((id, i) => {
+    document.getElementById(id).style.display = (i + 1 === n) ? 'block' : 'none';
+  });
+}
+
+function setParam(type, valeur) {
+  oracleParams[type] = valeur;
+  if (type === 'cognitif') {
+    showStep(2);
+  } else {
+    calculerRecommandation();
+  }
+}
+
+function calculerRecommandation() {
+  const nonVus = films.filter(f => !f.vu);
+  if (nonVus.length === 0) return;
+
+  let scores = nonVus.map(f => {
+    let ipa = 0;
+    let reqCognitif = getCognitifFilm(f);
+
+    // 1. Alignement cognitif
+    let diff = Math.abs(oracleParams.cognitif - reqCognitif);
+    if (diff === 0)      ipa += 10;
+    else if (diff === 1) ipa += 3;
+    else                 ipa -= 5;
+
+    // 2. Stratégie
+    if (oracleParams.strategie === 'fondations') {
+      let bonusAge = Math.max(0, (2000 - f.annee) * 0.25);
+      ipa += bonusAge;
+      if (f.categorie === "Les Fondations") ipa += 5;
+
+    } else if (oracleParams.strategie === 'defi') {
+      if (reqCognitif === 3) ipa += 8;
+      if (f.categorie === "Cinéma Mondial") ipa += 5;
+      if (reqCognitif === 1) ipa -= 5;
+
+    } else {
+      // Équilibre calibré : favorise la diversité réelle
+      // Bonus si la catégorie est sous-représentée dans la mémoire
+      const dejaVuCat = oracleMemoire.categories.filter(c => c === f.categorie).length;
+      ipa += Math.max(0, 5 - dejaVuCat * 3);
+
+      // Bonus géographique : cinéma non-américain et non-européen
+      const diversBonus = ["Cinéma Mondial", "Animation"].includes(f.categorie) ? 3 : 0;
+      ipa += diversBonus;
+
+      // Léger aléatoire pour empêcher les ex-æquo de donner toujours le même résultat
+      ipa += Math.random() * 2;
+    }
+
+    // 3. Anti-boucle : pénalise les catégories et réalisateurs récemment vus
+    if (oracleMemoire.categories.includes(f.categorie)) ipa -= 3;
+    if (oracleMemoire.realisateurs.includes(f.realisateur)) ipa -= 4;
+
+    return { film: f, score: ipa, reqCognitif };
+  });
+
+  // Trouver le score max, garder tous les films à ce score
+  const scoreMax = Math.max(...scores.map(s => s.score));
+  const tops = scores.filter(s => s.score >= scoreMax - 0.5); // tolérance flottant
+  const result = tops[Math.floor(Math.random() * tops.length)];
+  const final = result.film;
+
+  // Mise à jour mémoire (FIFO de 3)
+  oracleMemoire.categories.push(final.categorie);
+  if (oracleMemoire.categories.length > 3) oracleMemoire.categories.shift();
+  oracleMemoire.realisateurs.push(final.realisateur);
+  if (oracleMemoire.realisateurs.length > 3) oracleMemoire.realisateurs.shift();
+
+  // Justification contextuelle
+  let justification = "";
+  const strategies = {
+    fondations: `Parce qu'on ne peut comprendre le présent sans absorber ce que ${final.annee} a construit. Ce film est une pierre angulaire — tout ce qui vient après en porte la trace.`,
+    defi: `Parce que ce film va résister. Il exigera de toi une attention et une empathie que le confort n'aurait pas sollicitées.`,
+    equilibre: `L'algorithme a détecté un angle mort dans ton parcours. Cette œuvre vient équilibrer la carte de ce que tu as absorbé jusqu'ici.`
+  };
+  if (oracleParams.cognitif === 1 && oracleParams.strategie !== 'defi') {
+    justification = `Dans cet état, la grandeur formelle de ce film parlera directement à tes sens — sans épuiser ce qui reste de ton attention analytique.`;
+  } else {
+    justification = strategies[oracleParams.strategie] || `L'algorithme a déterminé que c'était l'œuvre exacte dont tu avais besoin ce soir.`;
+  }
+
+  // Normaliser le score pour la barre (0-100)
+  const scoreMin = Math.min(...scores.map(s => s.score));
+  const range = scoreMax - scoreMin || 1;
+  const pct = Math.round(((result.score - scoreMin) / range) * 60 + 40); // entre 40% et 100%
+
+  // Étiquette IPA
+  const ipaLabel = `IPA ${Math.round(result.score * 10) / 10} · ${final.categorie} · ${['Légère', 'Moyenne', 'Élevée'][result.reqCognitif - 1]} intensité`;
+
+  showStep(3);
+  document.getElementById('oracle-ipa-label').textContent = ipaLabel;
+  document.getElementById('oracle-film-nom').textContent = final.titre;
+  document.getElementById('oracle-film-dir').textContent = `${final.realisateur}  ·  ${final.annee}`;
+  document.getElementById('oracle-film-justification').textContent = justification;
+  document.getElementById('oracle-score-val').textContent = `${pct}%`;
+
+  requestAnimationFrame(() => {
+    document.getElementById('oracle-score-fill').style.width = pct + '%';
+  });
+
+  document.getElementById('oracle-ouvrir-btn').onclick = () => {
+    fermerOracle();
+    openModal(final.id);
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
 
 init();
 </script>
