@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinémathèque Absolue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111113;
+    --bg3: #1a1a1e;
+    --card: #141416;
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --crimson: #8b1a1a;
+    --crimson2: #c0392b;
+    --text: #f0ead6;
+    --text2: #a09880;
+    --text3: #5a5448;
+    --border: #2a2820;
+    --seen: #1a2e1a;
+    --seen-accent: #4a8c4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    padding: 2.5rem 2rem 0;
+    text-align: center;
+    position: relative;
+  }
+
+  .header-line {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 0 auto 1.5rem;
+  }
+
+  .site-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  .site-title span {
+    color: var(--gold);
+  }
+
+  .site-subtitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-top: 0.5rem;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    max-width: 900px;
+    margin: 2.5rem auto 0;
+    padding: 0 2rem;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+
+  .progress-count span {
+    font-size: 0.85rem;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold2);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  /* FILTERS */
+  .filters-section {
+    max-width: 900px;
+    margin: 2.5rem auto 0;
+    padding: 0 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .filter-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  .filter-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    align-self: center;
+  }
+
+  .category-select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+    border-radius: 2px;
+    outline: none;
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a5448' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    transition: border-color 0.2s;
+  }
+
+  .category-select:focus { border-color: var(--gold); }
+
+  .search-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.45rem 1rem;
+    border-radius: 2px;
+    outline: none;
+    flex: 1;
+    min-width: 160px;
+    transition: border-color 0.2s;
+  }
+
+  .search-input::placeholder { color: var(--text3); }
+  .search-input:focus { border-color: var(--gold); }
+
+  /* GRID */
+  .grid-section {
+    max-width: 900px;
+    margin: 2.5rem auto 4rem;
+    padding: 0 2rem;
+  }
+
+  .grid-info {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 1.5rem;
+  }
+
+  .films-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 600px) {
+    .films-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.25rem; }
+  }
+
+  .film-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    position: relative;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .film-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.1);
+  }
+
+  .film-card.seen {
+    border-color: var(--seen-accent);
+    background: var(--seen);
+  }
+
+  .film-card.seen:hover {
+    border-color: var(--seen-accent);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(74,140,74,0.2);
+  }
+
+  .card-poster {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    display: block;
+    background: var(--bg3);
+  }
+
+  .card-poster-placeholder {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background: var(--bg3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-poster-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(201,168,76,0.03) 100%);
+  }
+
+  .poster-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--text3);
+    font-weight: 700;
+  }
+
+  .poster-dir {
+    font-size: 0.6rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0 0.5rem;
+  }
+
+  .seen-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 22px;
+    height: 22px;
+    background: var(--seen-accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+
+  .card-info {
+    padding: 0.65rem 0.75rem 0.75rem;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-meta {
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .card-category {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 0.15rem 0.4rem;
+    border-radius: 1px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 680px;
+    transform: translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    display: flex;
+    gap: 1.5rem;
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    position: relative;
+  }
+
+  .modal-poster {
+    width: 100px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+
+  .modal-poster img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    display: block;
+  }
+
+  .modal-poster-placeholder {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--text3);
+  }
+
+  .modal-header-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .modal-category {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+
+  .modal-director {
+    font-size: 0.85rem;
+    color: var(--text2);
+    margin-bottom: 0.75rem;
+  }
+
+  .modal-year-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    border-radius: 1px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    border-color: var(--crimson2);
+    color: var(--crimson2);
+  }
+
+  .modal-body {
+    padding: 2rem;
+  }
+
+  .modal-section-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .modal-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .modal-text {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+  }
+
+  /* SPOILER */
+  .spoiler-section {
+    margin-top: 1.5rem;
+  }
+
+  .spoiler-wall {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .spoiler-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .spoiler-warning {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+
+  .spoiler-btn {
+    background: transparent;
+    border: 1px solid var(--crimson2);
+    color: var(--crimson2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.5rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .spoiler-btn:hover {
+    background: var(--crimson2);
+    color: white;
+  }
+
+  .spoiler-content {
+    display: none;
+    padding: 1.5rem;
+    background: rgba(139,26,26,0.05);
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: 3px;
+  }
+
+  .spoiler-content.revealed {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .spoiler-content .modal-text {
+    margin-bottom: 0;
+  }
+
+  /* MARK SEEN BUTTON */
+  .mark-seen-btn {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .mark-seen-btn.unseen {
+    background: var(--gold);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  .mark-seen-btn.unseen:hover {
+    background: var(--gold2);
+  }
+
+  .mark-seen-btn.seen {
+    background: transparent;
+    border: 1px solid var(--seen-accent);
+    color: var(--seen-accent);
+  }
+
+  .mark-seen-btn.seen:hover {
+    background: rgba(74,140,74,0.1);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text3);
+  }
+
+  .empty-state p {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-line"></div>
+  <h1 class="site-title">Ciné<span>mathèque</span> Absolue</h1>
+  <p class="site-subtitle">153 chefs-d'œuvre · Une culture à construire</p>
+</header>
+
+<div class="progress-section">
+  <div class="progress-header">
+    <span class="progress-label">Films absorbés</span>
+    <span class="progress-count" id="progress-count">0 <span>/ 155</span></span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="filters-section">
+  <div class="filter-group">
+    <button class="filter-btn active" data-status="all">Tous</button>
+    <button class="filter-btn" data-status="unseen">À voir</button>
+    <button class="filter-btn" data-status="seen">Déjà vus</button>
+  </div>
+  <div class="filter-divider"></div>
+  <select class="category-select" id="category-filter">
+    <option value="all">Toutes catégories</option>
+  </select>
+  <input class="search-input" type="text" id="search-input" placeholder="Rechercher un film…">
+</div>
+
+<div class="grid-section">
+  <p class="grid-info" id="grid-info"></p>
+  <div class="films-grid" id="films-grid"></div>
+  <div class="empty-state" id="empty-state" style="display:none">
+    <p>Aucun film ne correspond à ces critères</p>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-poster" id="modal-poster"></div>
+      <div class="modal-header-info">
+        <div class="modal-category" id="modal-category"></div>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <p class="modal-director" id="modal-director"></p>
+        <span class="modal-year-badge" id="modal-year"></span>
+      </div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-title">Contexte & Avant visionnage</div>
+      <p class="modal-text" id="modal-context"></p>
+      <div class="spoiler-section">
+        <div class="modal-section-title">Analyse approfondie</div>
+        <div class="spoiler-wall" id="spoiler-wall">
+          <div class="spoiler-icon">⚠️</div>
+          <p class="spoiler-warning">Cette section contient des spoilers.<br>Ne révélez l'analyse qu'après avoir vu le film.</p>
+          <button class="spoiler-btn" id="spoiler-btn">Révéler l'analyse (Spoilers)</button>
+        </div>
+        <div class="spoiler-content" id="spoiler-content">
+          <p class="modal-text" id="modal-analysis"></p>
+        </div>
+      </div>
+      <button class="mark-seen-btn unseen" id="mark-seen-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const films = [
+  {
+    id: 1,
+    titre: "Pulp Fiction",
+    realisateur: "Quentin Tarantino",
+    annee: 1994,
+    categorie: "Thrillers & Polars",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Palme d'Or à Cannes en 1994, Pulp Fiction relance la carrière de John Travolta et place Tarantino au panthéon du cinéma mondial à seulement 31 ans. Le film est tourné avec un budget modeste de 8 millions de dollars mais dégage une confiance et une énergie rares. Tarantino s'est inspiré des pulp magazines des années 50 — ces romans bon marché à couvertures criardes — pour construire son univers. Avant de regarder, sachez que la narration est délibérément non-chronologique : ce n'est pas une erreur, c'est le propos. Laissez-vous porter par les dialogues, qui sont devenus des classiques de la culture pop.",
+    analyse_apres: "La structure en trois segments interdépendants n'est pas qu'un artifice stylistique : elle crée une réflexion sur le destin et le hasard. Vincent Vega meurt dans le segment central, mais on le retrouve vivant dans le dernier — parce que ce dernier se déroule chronologiquement avant. Cette résurrection narrative est une métaphore : dans l'univers de Tarantino, la mort n'est pas une fin dramatique solennelle mais un événement trivial, presque accidentel. La scène de la seringue d'adrénaline est construite comme une comédie noire pure — la tension vient du fait qu'on ne sait pas si on doit rire ou avoir peur. Jules qui cite Ézéchiel 25:17 est peut-être le personnage le plus complexe : il cherche une signification spirituelle dans un monde qui n'en a aucune."
+  },
+  {
+    id: 2,
+    titre: "2001 : L'Odyssée de l'espace",
+    realisateur: "Stanley Kubrick",
+    annee: 1968,
+    categorie: "Science-Fiction",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Kubrick a mis quatre ans à réaliser ce film, en collaborant étroitement avec l'écrivain Arthur C. Clarke. Sorti en 1968, alors que l'homme n'avait pas encore marché sur la Lune, le film prédit avec une précision troublante les interfaces tactiles, la visioconférence, et les intelligences artificielles. Les effets spéciaux — entièrement pratiques, sans ordinateur — sont si convaincants que la NASA a pensé que Kubrick avait accès à des technologies secrètes. Préparez-vous à un film lent, contemplatif, presque sans dialogue. Il ne faut pas chercher à 'comprendre' lors du premier visionnage : laissez les images agir sur vous. Les 20 dernières minutes sont délibérément cryptiques — elles ont été interprétées différemment depuis 55 ans.",
+    analyse_apres: "Le film est structuré en quatre actes qui correspondent aux quatre étapes de l'évolution : l'aube de l'humanité (les singes face au monolithe), l'ère technologique (la mission lunaire), la confrontation avec l'IA (HAL 9000), et la transcendance (le voyage psychédélique). HAL 9000 est le personnage le plus humain du film : il a peur de mourir, il ment, il tue pour se protéger. Les astronautes, eux, sont froids et mécaniques — l'ironie est totale. Le monolithe n'est jamais expliqué car Kubrick refusait de réduire le mystère à une explication : il représente ce que l'esprit humain ne peut pas encore concevoir. Le dernier plan — le fœtus de lumière regardant la Terre — suggère une renaissance, une nouvelle étape évolutive, mais Kubrick nous laisse entièrement libres d'interpréter ce que cela signifie."
+  },
+  {
+    id: 3,
+    titre: "Parasite",
+    realisateur: "Bong Joon-ho",
+    annee: 2019,
+    categorie: "Cinéma Mondial",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Premier film non anglophone à remporter l'Oscar du Meilleur Film, Parasite est aussi Palme d'Or à Cannes. Bong Joon-ho a travaillé 10 ans sur ce scénario. Le film se passe entièrement en Corée du Sud mais parle universellement des inégalités économiques. Avant de le regarder, sachez qu'il change radicalement de registre au milieu du film — ce que vous croyez regarder au début n'est pas ce que vous regarderez à la fin. La maison des Park, entièrement construite en décor, a nécessité 7 mois de construction. L'architecture verticale de ce décor — sous-sol, rez-de-chaussée, étage — est au cœur du propos symbolique du film.",
+    analyse_apres: "L'architecture du film est littéralement son sens : les Kim vivent en semi-sous-sol (demi-pauvres), les Park vivent en hauteur (riches), et M. Moon vit dans un vrai sous-sol (invisible, inexistant socialement). La 'ligne' que le père Park ne veut pas que ses employés franchissent est la frontière de classe. Le fils Ki-woo rêve de posséder la maison — dans la dernière scène, on comprend que c'est un plan irréalisable, une chimère de classe. Bong Joon-ho dit que le vrai parasite du film n'est pas la famille Kim (qui travaille dur) mais le système économique lui-même, qui force les uns à parasiter les autres. La scène de la pluie est un tournant : ce qui est une légère gêne pour les Park (une fête annulée) est une catastrophe totale pour les Kim (inondation). Même la météo est inégale."
+  },
+  {
+    id: 4,
+    titre: "Citizen Kane",
+    realisateur: "Orson Welles",
+    annee: 1941,
+    categorie: "Les Fondations",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Orson Welles avait 25 ans quand il a réalisé ce film — son premier long-métrage. Citizen Kane a révolutionné le langage cinématographique : profondeur de champ, narration non-linéaire, angles de caméra insolites, raccords sonores inventifs. Presque toutes les techniques narratives du cinéma moderne en découlent. Le film est ouvertement inspiré du magnat de presse William Randolph Hearst, qui a tenté de le détruire avant sa sortie. Pendant 25 ans, le film est passé quasi inaperçu — ce n'est que dans les années 60 que la critique française l'a reconnu comme le chef-d'œuvre absolu. Regardez-le en vous posant cette question : que signifie 'Rosebud' ?",
+    analyse_apres: "Rosebud — le dernier mot de Kane — est une luge d'enfance, symbole de l'innocence et de la liberté perdues avant que l'argent et le pouvoir ne les dévorent. Welles utilise la structure de l'enquête journalistique pour nous montrer qu'il est impossible de connaître vraiment quelqu'un : chaque témoin a sa version, toutes partielles, toutes biaisées. Kane n'est jamais vu de son propre point de vue — il reste à jamais incompris, même de lui-même. La scène du miroir dans le palais Xanadu, où Kane se multiplie à l'infini, est la métaphore parfaite d'un homme qui ne sait plus qui il est. Welles a utilisé des plafonds visibles (rarissime en 1941) pour donner une impression d'enfermement psychologique. La technique du 'deep focus' (tout net du premier au dernier plan) oblige le spectateur à choisir lui-même où regarder — Kane ou ce qui l'entoure."
+  },
+  {
+    id: 5,
+    titre: "Apocalypse Now",
+    realisateur: "Francis Ford Coppola",
+    annee: 1979,
+    categorie: "Nouvel Hollywood",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Le tournage aux Philippines est devenu aussi célèbre que le film lui-même : Coppola a failli faire faillite, Marlon Brando est arrivé en surpoids sans avoir lu le scénario, Martin Sheen a eu une crise cardiaque, et un typhon a détruit les décors. Le documentaire 'Hearts of Darkness' (1991) de la femme de Coppola raconte ce chaos. Adapté de 'Au cœur des ténèbres' de Joseph Conrad, le film transpose la colonisation africaine en guerre du Vietnam. La version Director's Cut ('Redux', 2001) dure 3h30 — commencez par la version originale de 2h33. 'Ride of the Valkyries' de Wagner diffusé par des hélicoptères militaires est l'une des scènes les plus iconiques de l'histoire du cinéma.",
+    analyse_apres: "Le voyage en bateau du capitaine Willard vers Kurtz est une descente aux enfers structurée comme La Divine Comédie : chaque étape du fleuve représente un cercle de plus en plus profond dans la folie. Kurtz (Brando) n'est pas le 'méchant' du film — il est le miroir de ce que la guerre fait à ceux qui y croient trop. Sa folie est une lucidité : il a compris que les États-Unis font exactement ce qu'ils reprochent à l'ennemi, mais sans l'efficacité 'morale' d'un ennemi qui n'a pas de règles à respecter. La mort de Kurtz en parallèle montage avec le sacrifice du buffle est l'un des plans les plus symboliquement denses du cinéma : l'homme-dieu sacrifié, la 'civilisation' qui tue le primitif pour ne pas se voir dans son reflet. La ligne 'L'horreur, l'horreur' de Conrad devient sous la plume de Coppola le diagnostic d'une guerre sans sens."
+  },
+  {
+    id: 6,
+    titre: "Le Parrain",
+    realisateur: "Francis Ford Coppola",
+    annee: 1972,
+    categorie: "Nouvel Hollywood",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Adapté du best-seller de Mario Puzo, Le Parrain a failli ne jamais se faire — les studios voulaient une version cheap et moderne. Coppola s'est battu pour imposer Brando (jugé 'has-been') et Al Pacino (inconnu). Le résultat est le film le plus rentable de tous les temps à sa sortie. Gordon Willis, le directeur de la photographie, a été surnommé 'le prince des ténèbres' pour sa façon radicale de sous-exposer les scènes d'intérieur. Les personnages semblent littéralement émerger des ombres. Regardez comment la lumière traite différemment Michael (clair, 'innocent') au début et à la fin du film.",
+    analyse_apres: "Le Parrain est d'abord une tragédie shakespearienne sur la corruption du pouvoir. Michael Corleone commence comme le fils qui refuse l'héritage criminel de sa famille et finit en devenant pire que son père. La scène du baptême final est le sommet du montage parallèle : pendant que Michael baptise son neveu (promettant de renoncer à Satan), ses ennemis sont assassinés un par un sur ses ordres. Le sacré et le profane fusionnent — Coppola montre que la religion et la violence organisée partagent les mêmes rituels. La orange est un motif récurrent de mort (Vito Corleone joue avec des oranges avant d'être abattu, en achète avant de mourir naturellement). Vito est le seul personnage vraiment aimé dans le film car il incarne une morale archaïque, presque féodale, que son fils remplacera par une froide rationalité."
+  },
+  {
+    id: 7,
+    titre: "Les Sept Samouraïs",
+    realisateur: "Akira Kurosawa",
+    annee: 1954,
+    categorie: "Cinéma Mondial",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Ce film a inventé le film de groupe : les Sept Mercenaires, Les Douze Salopards, Ocean's Eleven en sont tous des décalques directs. Kurosawa a tourné pendant un an, attendant des mois pour obtenir la pluie parfaite pour la bataille finale. La neige artificielle a été remplacée par de la vraie neige — l'équipe a attendu l'hiver. Le film dure 3h27 — c'est délibéré, il faut vivre avec ces personnages. Mifune Toshiro, qui joue Kikuchiyo, est l'une des grandes performances de l'histoire du cinéma : un personnage comique qui devient tragique. Kurosawa dit que le vrai sujet du film n'est pas les samouraïs mais les paysans.",
+    analyse_apres: "La conclusion — 'encore une fois, nous avons perdu' — est le cœur philosophique du film. Les samouraïs ont gagné la bataille mais les paysans, eux, ont survécu et replantent leur riz. L'ordre féodal (les guerriers) est condamné à disparaître, et ce sont ceux qu'ils protègent qui hériteront du monde. Kikuchiyo est le personnage le plus complexe : il est né paysan et se fait passer pour samouraï, il appartient aux deux mondes et n'est accepté dans aucun. Sa mort est la plus poignante précisément parce qu'il mourrait pour un monde qui ne le reconnaîtra jamais comme l'un des siens. Kurosawa filme la pluie et la boue pour désacraliser l'image du samouraï — ces guerriers légendaires meurent dans la fange comme tout le monde."
+  },
+  {
+    id: 8,
+    titre: "Taxi Driver",
+    realisateur: "Martin Scorsese",
+    annee: 1976,
+    categorie: "Nouvel Hollywood",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Scorsese a tourné Taxi Driver avec un budget très serré, dans les vraies rues de New York à son pire moment (crise fiscale, montée du crime). Robert De Niro a passé un mois à conduire de vrais taxis de nuit pour préparer son rôle. Le scénariste Paul Schrader a écrit le script en deux semaines dans un état de solitude et de dépression extrêmes — il s'y est mis après avoir réalisé qu'il n'avait pas eu de conversation réelle depuis des mois. Travis Bickle est l'un des personnages les plus étudiés de l'histoire du cinéma. En 1981, John Hinckley Jr. a tenté d'assassiner Reagan pour 'impressionner' Jodie Foster après avoir vu le film en boucle.",
+    analyse_apres: "Travis Bickle n'est pas un héros : c'est un narrateur non fiable et potentiellement psychotique. La question centrale est : est-ce que la ville est vraiment aussi dégradée qu'il la voit, ou projette-t-il sa propre décomposition intérieure sur le monde extérieur ? Scorsese filme New York avec des filtres colorés qui correspondent à l'état mental de Travis — le rouge de la honte et de la violence, le vert de la nausée. La scène 'You talkin' to me ?' est un miroir littéral : Travis parle à son reflet car il n'a personne d'autre. Le dénouement — Travis salué comme un héros — est profondément ambigu : Scorsese nous montre que la société récompense la violence quand elle est dirigée contre les 'mauvaises' personnes. C'est une critique féroce de l'Amérique, pas un film de justicier."
+  },
+  {
+    id: 9,
+    titre: "Blade Runner",
+    realisateur: "Ridley Scott",
+    annee: 1982,
+    categorie: "Science-Fiction",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Blade Runner a été un échec commercial à sa sortie et a failli ruiner la carrière de Ridley Scott. Ce n'est que dans les années 90, grâce aux vidéoclubs et au bouche-à-oreille, qu'il est devenu le film culte absolu. Il existe 7 versions différentes du film — regardez la 'Final Cut' de 2007, c'est la version que Scott considère comme définitive. L'esthétique cyberpunk de Los Angeles 2019 a influencé absolument tout : Ghost in the Shell, The Matrix, Cyberpunk 2077. La question 'Deckard est-il un réplicant ?' n'a volontairement pas de réponse définitive selon Philip K. Dick, auteur du roman source.",
+    analyse_apres: "Roy Batty (Rutger Hauer) est le vrai protagoniste moral du film. Son monologue final — 'Tears in rain' — a été largement improvisé par Hauer la veille du tournage et est considéré comme l'une des plus grandes scènes de SF. Un être artificiel, créé pour être un outil, qui choisit de sauver son bourreau et qui meurt en artiste, en philosophe. Si Deckard est un réplicant (ce que la Final Cut suggère fortement), alors le film pose une question vertigineuse : peut-on avoir des souvenirs authentiques qui ne soient pas les nôtres ? Peut-on être 'plus humain que humain' sans être humain ? Sean Young joue Rachael avec une fragilité qui rend son incertitude sur sa propre identité absolument déchirante — elle est l'être le plus humain du film précisément parce qu'elle doute."
+  },
+  {
+    id: 10,
+    titre: "Goodfellas",
+    realisateur: "Martin Scorsese",
+    annee: 1990,
+    categorie: "Thrillers & Polars",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Basé sur la vraie vie d'Henry Hill, Goodfellas a révolutionné le film de gangsters en choisissant la voix-off et le montage frénétique plutôt que l'opéra tragique du Parrain. Scorsese a rencontré Hill pendant la préparation et a tout vérifié — les détails de la vie mafieuse sont d'une authenticité saisissante. La scène du plan-séquence d'entrée dans le Copacabana (2 minutes 58 sans coupure) est l'une des plus admirées de l'histoire du cinéma : la caméra suit Henry Hill qui contourne toute la file d'attente, ce qui illustre visuellement ce que signifie 'avoir du pouvoir'. Ray Liotta a passé des mois à étudier les cadences de parole spécifiques aux hommes de la mafia new-yorkaise.",
+    analyse_apres: "Goodfellas est anti-glamour dans sa structure même, même s'il semble glorifier la vie mafieuse dans sa première heure. La deuxième partie du film défait systématiquement tout ce que la première a construit : l'argent facile mène à la paranoïa et à la cocaïne, la loyauté mène à la trahison, le pouvoir mène à la peur permanente. Henry Hill finit en délateur vivant dans l'anonymat de la banlieue — et il regrette la vie criminelle. C'est la vraie noirceur du film : le système est tellement séduisant qu'on ne peut pas vraiment en vouloir à ceux qui y succombent. Joe Pesci dans le rôle de Tommy DeVito a gagné l'Oscar avec une performance qui démontre que la violence peut être comique et terrifiante simultanément — la scène 'Funny how ?' est un chef-d'œuvre de tension improvisée."
+  },
+  {
+    id: 11,
+    titre: "In the Mood for Love",
+    realisateur: "Wong Kar-wai",
+    annee: 2000,
+    categorie: "Cinéma Mondial",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Wong Kar-wai a tourné ce film sans scénario complet, en improvisant au quotidien avec ses acteurs pendant 15 mois. Maggie Cheung a porté plus de 20 qipaos (robes chinoises traditionnelles) différents au cours du tournage — les costumes racontent eux-mêmes une histoire. Le film se déroule à Hong Kong en 1962 dans une étroitesse physique volontaire : couloirs, escaliers, petits restaurants. La caméra de Christopher Doyle capture le désir par la contrainte, jamais par l'explicite. Nat King Cole chantant en espagnol sur des images de Shanghai — c'est la définition de la mélancolie par le décalage.",
+    analyse_apres: "In the Mood for Love est un film sur ce qui n'arrive pas. Les deux protagonistes, dont on ne connaît même pas vraiment les prénoms, découvrent que leurs conjoints respectifs ont une liaison — et choisissent de ne pas se venger de la même façon. Leur retenue est le sujet du film. Wong Kar-wai utilise le ralenti pour montrer le désir : dans la vie normale, on ne voit pas ces moments, ils passent trop vite. Le ralenti est l'expression visuelle du souvenir tel qu'on le reconstruit — plus lent, plus intense, plus douloureux que la réalité. La scène finale à Angkor Vat, où Chow murmure son secret dans un trou dans le mur puis le bouche avec de la terre, dit que certaines choses doivent être dites mais ne peuvent pas être entendues. C'est le film le plus littéralement 'sobre' sur le désir jamais réalisé."
+  },
+  {
+    id: 12,
+    titre: "No Country for Old Men",
+    realisateur: "Joel & Ethan Coen",
+    annee: 2007,
+    categorie: "Thrillers & Polars",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Adapté du roman de Cormac McCarthy, ce film a remporté 4 Oscars dont Meilleur Film. Anton Chigurh (Javier Bardem) est classé parmi les grands méchants de l'histoire du cinéma malgré — ou à cause de — sa quasi-absence d'émotions. Les Coen ont été extrêmement fidèles au roman, allant jusqu'à reproduire des dialogues entiers mot pour mot. Le film se passe au Texas en 1980 et est délibérément construit pour tromper les attentes du thriller classique. Préparez-vous à un film qui refuse de vous donner la satisfaction narrative que vous attendez — c'est voulu.",
+    analyse_apres: "La grande 'erreur' que les spectateurs reprochent au film — la mort de Llewelyn Moss hors-champ, sans climax — est précisément le sens du film. McCarthy et les Coen refusent la catharsis du western traditionnel. Le 'bon' ne gagne pas, le shérif Bell ne comprend pas, et le mal (Chigurh) survit. La dernière scène, le rêve du shérif Bell, est la clé : il rêve de son père qui porte du feu dans l'obscurité — l'ordre ancien qui passe la flamme à ses successeurs. Mais Bell se réveille, et le feu s'éteint. C'est la fin de quelque chose, pas le début. Chigurh n'est pas un homme, c'est une force — ni le destin ni le hasard, mais quelque chose d'impersonnel qui traverse le monde sans raison morale. Sa pièce à pile ou face est la philosophie du film : rien n'a de sens, tout arrive."
+  },
+  {
+    id: 13,
+    titre: "Mulholland Drive",
+    realisateur: "David Lynch",
+    annee: 2001,
+    categorie: "Films Cultes",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Mulholland Drive a commencé comme un pilote de série TV pour ABC, qui l'a rejeté. Lynch a alors écrit une deuxième heure pour en faire un film — ce qui explique en partie sa structure déroutante. Élu meilleur film du XXIe siècle par la BBC en 2016. Lynch refuse systématiquement d'expliquer le film : 'Chaque personne qui le voit a sa propre expérience.' Ce que vous devez savoir avant : le film a une 'clé' cachée (la boîte bleue, la clé bleue), et il y a une cassure narrative franche au milieu. La première partie est un rêve, la seconde est la réalité — ou l'inverse.",
+    analyse_apres: "La lecture la plus cohérente : Diane Selwyn (Naomi Watts dans la 2ème partie) est une actrice ratée qui a commandité le meurtre de Camilla Rhodes par jalousie. La culpabilité la dévore. La première heure est son rêve de culpabilité : elle se réinvente en Betty, héroïne innocente, et réinvente Camilla en Rita, amnésique vulnérable qu'elle peut sauver plutôt que détruire. Le Club Silencio est le pivot : 'Il n'y a pas de groupe, et pourtant nous entendons la musique.' Le film lui-même nous dit qu'il est une illusion — les émotions sont réelles même quand les événements sont faux. Lynch montre Hollywood comme un lieu où l'identité est perpétuellement fabriquée et défaite, où le rêve américain dévore ceux qui y croient trop."
+  },
+  {
+    id: 14,
+    titre: "Schindler's List",
+    realisateur: "Steven Spielberg",
+    annee: 1993,
+    categorie: "Drames",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Spielberg a attendu 10 ans avant d'oser réaliser ce film, se jugeant trop jeune et pas assez mûr. Il a refusé son salaire et fait don de tous ses bénéfices à des œuvres éducatives sur la Shoah. Le film est tourné en noir et blanc, en style quasi-documentaire — Spielberg a volontairement évité tous ses effets de mise en scène habituels pour ne pas 'embellir' l'horreur. La petite fille au manteau rouge est le seul élément en couleur dans la première partie — son retour dans une autre scène est l'un des moments les plus dévastateurs du cinéma. Janusz Kamiński a photographié le film avec une caméra à l'épaule qui donne une impression de témoignage direct.",
+    analyse_apres: "Schindler's List est construit autour d'une transformation morale réelle : Schindler commence comme un opportuniste cynique et devient quelqu'un d'autre. Ce qui rend cette transformation crédible, c'est qu'elle n'est jamais expliquée par un 'moment de révélation' — Spielberg montre des petits glissements successifs, des micro-décisions. La scène finale — les vrais survivants de Schindler et les acteurs qui les jouent marchent ensemble — est le point de jonction entre la fiction et l'histoire réelle qui brise définitivement toute distance confortable. Amon Göth (Ralph Fiennes) est le miroir de Schindler : même classe sociale, même époque, choix radicalement opposés. Spielberg nous dit que le bien et le mal ne sont pas des essences mais des choix répétés."
+  },
+  {
+    id: 15,
+    titre: "Matrix",
+    realisateur: "Lana & Lilly Wachowski",
+    annee: 1999,
+    categorie: "Science-Fiction",
+    affiche_url: "",
+    vu: false,
+    contexte_avant: "Les Wachowski avaient 33 et 31 ans pour leur deuxième film — et ont convaincu Warner Bros de leur donner 63 millions de dollars pour cette vision totalement inédite. Ils ont demandé aux acteurs principaux de lire trois livres de philosophie avant de commencer le tournage : 'Simulacres et Simulation' de Baudrillard, 'Introduction aux Mystères d'Éleusis' et 'Out of Control' de Kevin Kelly. Keanu Reeves a dû repasser 4 mois en rééducation pour une blessure au dos avant de commencer les cascades. Le bullet time — cette façon de ralentir le temps tout en déplaçant la caméra — a changé à jamais le cinéma d'action.",
+    analyse_apres: "Matrix est une métaphore de l'éveil à plusieurs niveaux simultanément : philosophique (la caverne de Platon, Baudrillard), religieux (Néo = The One = résurrection christique), et — ce que les Wachowski ont confirmé en 2020 — transidentitaire. Prendre la pilule rouge pour voir la réalité telle qu'elle est, plutôt que la pilule bleue pour rester dans le confort de l'illusion, est une métaphore de la transition de genre. L'Agent Smith est l'opposé philosophique parfait de Néo : là où Néo cherche la liberté, Smith veut l'ordre ; là où Néo accepte le chaos humain, Smith veut l'éliminer. La scène finale du téléphone est une promesse au spectateur autant qu'au monde fictif : quelqu'un a vu la vérité et ne se taira plus."
+  },
+  { id: 27, titre: "La Règle du jeu", realisateur: "Jean Renoir", annee: 1939, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 28, titre: "Les Enfants du Paradis", realisateur: "Marcel Carné", annee: 1945, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 29, titre: "Les 400 coups", realisateur: "François Truffaut", annee: 1959, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 30, titre: "À bout de souffle", realisateur: "Jean-Luc Godard", annee: 1960, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 31, titre: "L'Homme qui tua Liberty Valance", realisateur: "John Ford", annee: 1962, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 32, titre: "La Jetée", realisateur: "Chris Marker", annee: 1962, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 33, titre: "8½", realisateur: "Federico Fellini", annee: 1963, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 34, titre: "Persona", realisateur: "Ingmar Bergman", annee: 1966, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 35, titre: "Au hasard Balthazar", realisateur: "Robert Bresson", annee: 1966, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 36, titre: "Playtime", realisateur: "Jacques Tati", annee: 1967, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 37, titre: "L'Armée des ombres", realisateur: "Jean-Pierre Melville", annee: 1969, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 38, titre: "Le Cercle rouge", realisateur: "Jean-Pierre Melville", annee: 1970, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 39, titre: "Amarcord", realisateur: "Federico Fellini", annee: 1973, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 40, titre: "Stalker", realisateur: "Andreï Tarkovski", annee: 1979, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 41, titre: "Ran", realisateur: "Akira Kurosawa", annee: 1985, categorie: "Révolution, Auteur et Expérimentation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 42, titre: "Le Bon, la Brute et le Truand", realisateur: "Sergio Leone", annee: 1966, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 43, titre: "Il était une fois dans l'Ouest", realisateur: "Sergio Leone", annee: 1968, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 44, titre: "Le Parrain I & II", realisateur: "Francis Ford Coppola", annee: 1972, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 45, titre: "Chinatown", realisateur: "Roman Polanski", annee: 1974, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 46, titre: "Vol au-dessus d'un nid de coucou", realisateur: "Miloš Forman", annee: 1975, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 47, titre: "Taxi Driver", realisateur: "Martin Scorsese", annee: 1976, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 48, titre: "Raging Bull", realisateur: "Martin Scorsese", annee: 1980, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 49, titre: "Scarface", realisateur: "Brian De Palma", annee: 1983, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 50, titre: "Il était une fois en Amérique", realisateur: "Sergio Leone", annee: 1984, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 51, titre: "Les Affranchis", realisateur: "Martin Scorsese", annee: 1990, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 52, titre: "Reservoir Dogs", realisateur: "Quentin Tarantino", annee: 1992, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 53, titre: "Casino", realisateur: "Martin Scorsese", annee: 1995, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 54, titre: "Heat", realisateur: "Michael Mann", annee: 1995, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 55, titre: "Fargo", realisateur: "Frères Coen", annee: 1996, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 56, titre: "The Big Lebowski", realisateur: "Frères Coen", annee: 1998, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 57, titre: "Les Infiltrés", realisateur: "Martin Scorsese", annee: 2006, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 58, titre: "No Country for Old Men", realisateur: "Frères Coen", annee: 2007, categorie: "Crime, Mafia et Nouvel Hollywood", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 59, titre: "Orange Mécanique", realisateur: "Stanley Kubrick", annee: 1971, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 60, titre: "Solaris", realisateur: "Andreï Tarkovski", annee: 1972, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 61, titre: "Les Dents de la mer", realisateur: "Steven Spielberg", annee: 1975, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 62, titre: "Eraserhead", realisateur: "David Lynch", annee: 1977, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 63, titre: "Star Wars : Un nouvel espoir", realisateur: "George Lucas", annee: 1977, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 64, titre: "Alien", realisateur: "Ridley Scott", annee: 1979, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 65, titre: "The Shining", realisateur: "Stanley Kubrick", annee: 1980, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 66, titre: "The Thing", realisateur: "John Carpenter", annee: 1982, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 67, titre: "Blade Runner", realisateur: "Ridley Scott", annee: 1982, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 68, titre: "E.T. l'extra-terrestre", realisateur: "Steven Spielberg", annee: 1982, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 69, titre: "Brazil", realisateur: "Terry Gilliam", annee: 1985, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 70, titre: "Blue Velvet", realisateur: "David Lynch", annee: 1986, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 71, titre: "Terminator 2", realisateur: "James Cameron", annee: 1991, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 72, titre: "Jurassic Park", realisateur: "Steven Spielberg", annee: 1993, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 73, titre: "Matrix", realisateur: "Les Wachowski", annee: 1999, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 74, titre: "Le Seigneur des Anneaux", realisateur: "Peter Jackson", annee: 2001, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 75, titre: "Le Labyrinthe de Pan", realisateur: "Guillermo del Toro", annee: 2006, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 76, titre: "Inception", realisateur: "Christopher Nolan", annee: 2010, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 77, titre: "Her", realisateur: "Spike Jonze", annee: 2013, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 78, titre: "Interstellar", realisateur: "Christopher Nolan", annee: 2014, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 79, titre: "Arrival", realisateur: "Denis Villeneuve", annee: 2016, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 80, titre: "Blade Runner 2049", realisateur: "Denis Villeneuve", annee: 2017, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 81, titre: "Get Out", realisateur: "Jordan Peele", annee: 2017, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 82, titre: "Midsommar", realisateur: "Ari Aster", annee: 2019, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 83, titre: "Dune", realisateur: "Denis Villeneuve", annee: 2021, categorie: "Science-Fiction & Fantastique", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 84, titre: "Voyage au bout de l'enfer", realisateur: "Michael Cimino", annee: 1978, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 85, titre: "Apocalypse Now", realisateur: "Francis Ford Coppola", annee: 1979, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 86, titre: "Platoon", realisateur: "Oliver Stone", annee: 1986, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 87, titre: "Full Metal Jacket", realisateur: "Stanley Kubrick", annee: 1987, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 88, titre: "Die Hard", realisateur: "John McTiernan", annee: 1988, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 89, titre: "Il faut sauver le soldat Ryan", realisateur: "Steven Spielberg", annee: 1998, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 90, titre: "La Cité de Dieu", realisateur: "Fernando Meirelles", annee: 2002, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 91, titre: "The Dark Knight", realisateur: "Christopher Nolan", annee: 2008, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 92, titre: "Mad Max : Fury Road", realisateur: "George Miller", annee: 2015, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 93, titre: "The Revenant", realisateur: "Alejandro G. Iñárritu", annee: 2015, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 94, titre: "Dunkerque", realisateur: "Christopher Nolan", annee: 2017, categorie: "Guerre, Action et Survie", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 95, titre: "Le Silence des agneaux", realisateur: "Jonathan Demme", annee: 1991, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 96, titre: "Usual Suspects", realisateur: "Bryan Singer", annee: 1995, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 97, titre: "Se7en", realisateur: "David Fincher", annee: 1995, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 98, titre: "Fight Club", realisateur: "David Fincher", annee: 1999, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 99, titre: "Memento", realisateur: "Christopher Nolan", annee: 2000, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 100, titre: "Mulholland Drive", realisateur: "David Lynch", annee: 2001, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 101, titre: "Oldboy", realisateur: "Park Chan-wook", annee: 2003, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 102, titre: "Zodiac", realisateur: "David Fincher", annee: 2007, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 103, titre: "Shutter Island", realisateur: "Martin Scorsese", annee: 2010, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 104, titre: "Prisoners", realisateur: "Denis Villeneuve", annee: 2013, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 105, titre: "Gone Girl", realisateur: "David Fincher", annee: 2014, categorie: "Thrillers Psychologiques", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 106, titre: "Le Cercle des poètes disparus", realisateur: "Peter Weir", annee: 1989, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 107, titre: "La Liste de Schindler", realisateur: "Steven Spielberg", annee: 1993, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 108, titre: "Forrest Gump", realisateur: "Robert Zemeckis", annee: 1994, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 109, titre: "Trainspotting", realisateur: "Danny Boyle", annee: 1996, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 110, titre: "La Vie est belle", realisateur: "Roberto Benigni", annee: 1997, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 111, titre: "The Truman Show", realisateur: "Peter Weir", annee: 1998, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 112, titre: "American Beauty", realisateur: "Sam Mendes", annee: 1999, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 113, titre: "Requiem for a Dream", realisateur: "Darren Aronofsky", annee: 2000, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 114, titre: "In the Mood for Love", realisateur: "Wong Kar-wai", annee: 2000, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 115, titre: "Yi Yi", realisateur: "Edward Yang", annee: 2000, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 116, titre: "Le Fils", realisateur: "Frères Dardenne", annee: 2002, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 117, titre: "Elephant", realisateur: "Gus Van Sant", annee: 2003, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 118, titre: "Printemps, été, automne, hiver…", realisateur: "Kim Ki-duk", annee: 2003, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 119, titre: "Eternal Sunshine of the Spotless Mind", realisateur: "Michel Gondry", annee: 2004, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 120, titre: "Million Dollar Baby", realisateur: "Clint Eastwood", annee: 2004, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 121, titre: "There Will Be Blood", realisateur: "Paul Thomas Anderson", annee: 2007, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 122, titre: "Le Ruban blanc", realisateur: "Michael Haneke", annee: 2009, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 123, titre: "The Tree of Life", realisateur: "Terrence Malick", annee: 2011, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 124, titre: "Une Séparation", realisateur: "Asghar Farhadi", annee: 2011, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 125, titre: "Amour", realisateur: "Michael Haneke", annee: 2012, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 126, titre: "Whiplash", realisateur: "Damien Chazelle", annee: 2014, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 127, titre: "Manchester by the Sea", realisateur: "Kenneth Lonergan", annee: 2016, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 128, titre: "Moonlight", realisateur: "Barry Jenkins", annee: 2016, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 129, titre: "Burning", realisateur: "Lee Chang-dong", annee: 2018, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 130, titre: "Green Book", realisateur: "Peter Farrelly", annee: 2018, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 131, titre: "Anatomie d'une chute", realisateur: "Justine Triet", annee: 2023, categorie: "L'Âme Humaine et Drames", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 132, titre: "Akira", realisateur: "Katsuhiro Ōtomo", annee: 1988, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 133, titre: "Le Tombeau des Lucioles", realisateur: "Isao Takahata", annee: 1988, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 134, titre: "Mon Voisin Totoro", realisateur: "Hayao Miyazaki", annee: 1988, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 135, titre: "Le Roi Lion", realisateur: "Roger Allers & Rob Minkoff", annee: 1994, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 136, titre: "Toy Story", realisateur: "John Lasseter", annee: 1995, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 137, titre: "Ghost in the Shell", realisateur: "Mamoru Oshii", annee: 1995, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 138, titre: "Princesse Mononoké", realisateur: "Hayao Miyazaki", annee: 1997, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 139, titre: "Le Voyage de Chihiro", realisateur: "Hayao Miyazaki", annee: 2001, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 140, titre: "WALL·E", realisateur: "Andrew Stanton", annee: 2008, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 141, titre: "Là-haut", realisateur: "Pete Docter", annee: 2009, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 142, titre: "Spider-Man: New Generation", realisateur: "Bob Persichetti", annee: 2018, categorie: "Animation", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 143, titre: "The Rocky Horror Picture Show", realisateur: "Jim Sharman", annee: 1975, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 144, titre: "La Haine", realisateur: "Mathieu Kassovitz", annee: 1995, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 145, titre: "Le Fabuleux Destin d'Amélie Poulain", realisateur: "Jean-Pierre Jeunet", annee: 2001, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 146, titre: "Un Prophète", realisateur: "Jacques Audiard", annee: 2009, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 147, titre: "The Social Network", realisateur: "David Fincher", annee: 2010, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 148, titre: "Drive", realisateur: "Nicolas Winding Refn", annee: 2011, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 149, titre: "Grand Budapest Hotel", realisateur: "Wes Anderson", annee: 2014, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 150, titre: "La La Land", realisateur: "Damien Chazelle", annee: 2016, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 151, titre: "Portrait de la jeune fille en feu", realisateur: "Céline Sciamma", annee: 2019, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 152, titre: "Joker", realisateur: "Todd Phillips", annee: 2019, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" },
+  { id: 153, titre: "Everything Everywhere All At Once", realisateur: "The Daniels", annee: 2022, categorie: "Moderne, Culte et Inclassable", vu: false, contexte_avant: "", analyse_apres: "" }
+];
+
+// State
+let currentFilter = 'all';
+let currentCategory = 'all';
+let currentSearch = '';
+let currentFilmId = null;
+let spoilerRevealed = false;
+
+// Init
+function init() {
+  populateCategories();
+  renderGrid();
+  updateProgress();
+  setupEvents();
+}
+
+function populateCategories() {
+  const cats = [...new Set(films.map(f => f.categorie))].sort();
+  const sel = document.getElementById('category-filter');
+  cats.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+function updateProgress() {
+  const seen = films.filter(f => f.vu).length;
+  const total = films.length;
+  const pct = (seen / total * 100).toFixed(1);
+  document.getElementById('progress-count').innerHTML = `${seen} <span>/ ${total}</span>`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function getFilteredFilms() {
+  return films.filter(f => {
+    if (currentFilter === 'seen' && !f.vu) return false;
+    if (currentFilter === 'unseen' && f.vu) return false;
+    if (currentCategory !== 'all' && f.categorie !== currentCategory) return false;
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      if (!f.titre.toLowerCase().includes(q) && !f.realisateur.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderGrid() {
+  const grid = document.getElementById('films-grid');
+  const empty = document.getElementById('empty-state');
+  const info = document.getElementById('grid-info');
+  const filtered = getFilteredFilms();
+
+  info.textContent = `${filtered.length} film${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map((f, i) => `
+    <div class="film-card ${f.vu ? 'seen' : ''}" data-id="${f.id}" style="animation-delay:${Math.min(i * 0.04, 0.5)}s">
+      <div class="card-poster-placeholder">
+        <span class="poster-year">${f.annee}</span>
+        <span class="poster-dir">${f.realisateur}</span>
+        ${f.vu ? '<div class="seen-badge">✓</div>' : ''}
+      </div>
+      <div class="card-info">
+        <div class="card-title">${f.titre}</div>
+        <div class="card-meta">${f.realisateur} · ${f.annee}</div>
+        <span class="card-category">${f.categorie}</span>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.film-card').forEach(card => {
+    card.addEventListener('click', () => openModal(parseInt(card.dataset.id)));
+  });
+}
+
+function openModal(id) {
+  const film = films.find(f => f.id === id);
+  if (!film) return;
+  currentFilmId = id;
+  spoilerRevealed = false;
+
+  document.getElementById('modal-category').textContent = film.categorie;
+  document.getElementById('modal-title').textContent = film.titre;
+  document.getElementById('modal-director').textContent = film.realisateur;
+  document.getElementById('modal-year').textContent = film.annee;
+  document.getElementById('modal-context').textContent = film.contexte_avant;
+  document.getElementById('modal-analysis').textContent = film.analyse_apres;
+
+  const posterEl = document.getElementById('modal-poster');
+  posterEl.innerHTML = `<div class="modal-poster-placeholder">${film.annee}</div>`;
+
+  document.getElementById('spoiler-wall').style.display = 'block';
+  document.getElementById('spoiler-content').classList.remove('revealed');
+
+  const btn = document.getElementById('mark-seen-btn');
+  btn.textContent = film.vu ? '✓ Déjà vu — Marquer comme non vu' : '▶ Marquer comme vu';
+  btn.className = 'mark-seen-btn ' + (film.vu ? 'seen' : 'unseen');
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  currentFilmId = null;
+}
+
+function toggleSeen() {
+  const film = films.find(f => f.id === currentFilmId);
+  if (!film) return;
+  film.vu = !film.vu;
+
+  const btn = document.getElementById('mark-seen-btn');
+  btn.textContent = film.vu ? '✓ Déjà vu — Marquer comme non vu' : '▶ Marquer comme vu';
+  btn.className = 'mark-seen-btn ' + (film.vu ? 'seen' : 'unseen');
+
+  renderGrid();
+  updateProgress();
+}
+
+function setupEvents() {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.status;
+      renderGrid();
+    });
+  });
+
+  document.getElementById('category-filter').addEventListener('change', e => {
+    currentCategory = e.target.value;
+    renderGrid();
+  });
+
+  document.getElementById('search-input').addEventListener('input', e => {
+    currentSearch = e.target.value;
+    renderGrid();
+  });
+
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+
+  document.getElementById('spoiler-btn').addEventListener('click', () => {
+    document.getElementById('spoiler-wall').style.display = 'none';
+    document.getElementById('spoiler-content').classList.add('revealed');
+  });
+
+  document.getElementById('mark-seen-btn').addEventListener('click', toggleSeen);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
