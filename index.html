@@ -1365,8 +1365,31 @@ let currentSearch = '';
 let currentFilmId = null;
 let spoilerRevealed = false;
 
+// ─── PERSISTANCE localStorage ─────────────────────────────────────────────────
+
+const STORAGE_KEY = 'cinematheque_vus';
+
+function sauvegarderVus() {
+  const vus = films.filter(f => f.vu).map(f => f.id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(vus));
+}
+
+function chargerVus() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) return;
+    const vus = JSON.parse(data);
+    films.forEach(f => { f.vu = vus.includes(f.id); });
+  } catch(e) {
+    console.warn('Impossible de charger la sauvegarde :', e);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 // Init
 function init() {
+  chargerVus();
   populateCategories();
   renderGrid();
   updateProgress();
@@ -1477,6 +1500,7 @@ function toggleSeen() {
   const film = films.find(f => f.id === currentFilmId);
   if (!film) return;
   film.vu = !film.vu;
+  sauvegarderVus();
 
   const btn = document.getElementById('mark-seen-btn');
   btn.textContent = film.vu ? '✓ Déjà vu — Marquer comme non vu' : '▶ Marquer comme vu';
